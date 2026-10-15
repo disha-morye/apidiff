@@ -1,7 +1,15 @@
 """CLI entry point for APIDiff."""
 
 import click
-from apidiff.cli import main
+
+from apidiff.diff import diff_responses
+
+
+@click.command()
+def main():
+    """Run APIDiff on a request specification."""
+    click.echo("APIDiff not implemented yet")
+
 
 @click.group()
 def cli():
