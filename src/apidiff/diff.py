@@ -15,8 +15,17 @@ def diff_responses(resp_a, resp_b) -> dict[str, Any]:
         "value_changes": {},
     }
     # Header diff
-    headers_a = dict(resp_a.headers)
-    headers_b = dict(resp_b.headers)
+    # Header diff (handles real httpx Headers and Mock dict objects)
+    raw_a = getattr(resp_a.headers, "raw", None)
+    raw_b = getattr(resp_b.headers, "raw", None)
+    if raw_a is not None:
+        headers_a = {k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v for k, v in raw_a}
+    else:
+        headers_a = dict(resp_a.headers)
+    if raw_b is not None:
+        headers_b = {k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v for k, v in raw_b}
+    else:
+        headers_b = dict(resp_b.headers)
     for k in headers_a:
         if k not in headers_b:
             diffs["header_changes"][k] = {"old": headers_a[k], "new": None}
