@@ -31,7 +31,11 @@ def diff_responses(resp_a, resp_b) -> dict[str, Any]:
         body_b = resp_b.json()
         diffs["json_different"] = body_a != body_b
         diffs["value_changes"] = {"old": body_a, "new": body_b} if body_a != body_b else {}
+        diffs["old_values"] = body_a if isinstance(body_a, dict) else {}
+        diffs["new_values"] = body_b if isinstance(body_b, dict) else {}
     except Exception:
         diffs["json_different"] = False
         diffs["body_different"] = resp_a.text != resp_b.text
+        diffs["old_values"] = {}
+        diffs["new_values"] = {}
     return diffs
