@@ -17,13 +17,13 @@ class RequestEngine:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.retries = retries
-        self.session: Optional[httpx.Client] = None
+        self._session: Optional[httpx.Client] = None
 
     @property
     def session(self) -> httpx.Client:
-        if self.session is None:
-            self.session = httpx.Client(timeout=self.timeout)
-        return self.session
+        if self._session is None:
+            self._session = httpx.Client(timeout=self.timeout)
+        return self._session
 
     def replay(self, req: Dict[str, Any]) -> Dict[str, Any]:
         """Send a single request and return the response."""

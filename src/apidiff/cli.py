@@ -60,5 +60,27 @@ def _print_table(result: dict) -> None:
         click.echo(f"  Error code shifts: {shifts}")
 
 
+from apidiff.watch import load_spec_and_watch
+
+@main.command(name="watch")
+@click.option("--spec", "-s", type=click.Path(exists=True), required=True)
+@click.option("--interval", "-i", default=30, show_default=True, type=float)
+@click.option("--timeout", default=30, show_default=True, type=float)
+@click.option("--retries", default=2, show_default=True, type=int)
+@click.option("--iterations", "-n", default=None, type=int)
+@click.option("--exit-on-regression/--no-exit", default=True)
+def watch_cmd(spec, interval, timeout, retries, iterations, exit_on_regression):
+    """Watch both endpoints on interval; exit non-zero on regression."""
+    exit_code = load_spec_and_watch(
+        spec_path=spec,
+        interval=interval,
+        timeout=timeout,
+        retries=retries,
+        max_iterations=iterations,
+        exit_on_regression=exit_on_regression,
+    )
+    if exit_code != 0:
+        raise click.ClickException("Regression detected")
+
 if __name__ == "__main__":
     main()
